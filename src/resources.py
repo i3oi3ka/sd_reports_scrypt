@@ -1,13 +1,5 @@
 resources_standart = [
     {
-        "description": "Пігтейл",
-        "work_type": "Подключение",
-        "work_kind": "Монтаж",
-        "resource_type": "Кабель оптический",
-        "model": "Пігтейл SC/PC 0,9 мм,1,5м",
-        "quantity": 2,
-    },
-    {
         "description": "патчкорд",
         "work_type": "Подключение",
         "work_kind": "Монтаж",
@@ -15,14 +7,6 @@ resources_standart = [
         "model": "Патчкорд SC/APC-SC/APC 1м",
         "quantity": 1,
     },
-    # {
-    #     "description": "Конектор адаптер",
-    #     "work_type": "Подключение",
-    #     "work_kind": "Монтаж",
-    #     "resource_type": "Разъем",
-    #     "model": "Адаптер SC/APC-SC/APC",
-    #     "quantity": 1,
-    # },
     {
         "description": "Захисний кожух Cor-X PH-01W",
         "work_type": "Подключение",
@@ -38,6 +22,22 @@ resources_standart = [
         "resource_type": "Расходный материал",
         "model": "Гільза для герметизації місця зварювання 60мм FTTH (2 стрижня)",
         "quantity": 2,
+    },
+    {
+        "description": "Кліпса 3",
+        "work_type": "Подключение",
+        "work_kind": "Монтаж",
+        "resource_type": "Расходный материал",
+        "model": "Клипса 3",
+        "quantity": 20,
+    },
+    {
+        "description": "Стяжка 200мм",
+        "work_type": "Подключение",
+        "work_kind": "Монтаж",
+        "resource_type": "Расходный материал",
+        "model": "Стяжка хомут",
+        "quantity": 6,
     },
 ]
 

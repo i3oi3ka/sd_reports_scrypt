@@ -128,7 +128,6 @@ class GuiSeleniumApp:
             self.log("🚀 Chrome запущено. Зачекайте завантаження сторінки.")
         except Exception as e:
             self.log(f"❌ Помилка запуску Chrome: {e}")
-        self.log("🚀 Chrome запущено. Зачекайте завантаження сторінки.")
 
     # --- ЗМІНА: Повністю переписаний метод connect_driver ---
     def connect_driver(self):

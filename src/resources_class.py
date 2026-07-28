@@ -20,8 +20,9 @@ def get_time_range(time_input: str):
             "⛔ Формат часу невірний. Використовуй 'години,хвилини' або 'години.хвилини'"
         ) from exc
 
-    yesterday = datetime.now() - timedelta(days=1)
-    base_time = yesterday.replace(hour=hours, minute=minutes, second=0, microsecond=0)
+    base_time = datetime.now().replace(
+        hour=hours, minute=minutes, second=0, microsecond=0
+    )
 
     start_time = base_time - timedelta(minutes=50)
     end_time = base_time + timedelta(minutes=10)
@@ -138,7 +139,7 @@ class Resources:
 
         self.add_ftth_resource(cable_length)
         self.add_standard_resource()
-        self.add_sleeve_resource_random(int(cable_length) * 2)
+        # self.add_sleeve_resource_random(int(cable_length) * 2)
 
         if type_connect == "1":
             self.add_utp_resource()
@@ -226,7 +227,7 @@ class Resources:
             contractor = wait.until(
                 EC.presence_of_element_located((By.NAME, "pdaContractor"))
             )
-            Select(contractor).select_by_visible_text('ТОВ "Сервіс Сістем" (Вінниця)')
+            Select(contractor).select_by_visible_text('ТОВ "Смарт Телеком Сервіс"')
 
             # Коментарій до заявки
             comment_input = wait.until(
@@ -234,7 +235,7 @@ class Resources:
             )
             comment_input.clear()
             comment_input.send_keys(
-                "Виконано підрядною організацією ТОВ 'Сервіс Сістем'"
+                "Виконано підрядною організацією ТОВ 'Смарт Телеком Сервіс'"
             )
 
             log("✅ Основні поля заявки заповнено.")
