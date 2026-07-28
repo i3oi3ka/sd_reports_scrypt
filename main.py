@@ -8,8 +8,11 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from src.resources_class import Resources
+from pathlib import Path
 
 CHROME_PATH = r"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+CHROME_PATH_ALT = r"C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"
+
 USER_DATA_DIR = r"C:\\chrome_debug_temp"
 REMOTE_DEBUGGING_PORT = "9222"
 
@@ -109,12 +112,14 @@ class GuiSeleniumApp:
         self.console.pack(fill="both", padx=10, pady=10)
 
     def start_chrome(self):
+        self.connect_btn.configure(bg="SystemButtonFace")
+        chrome_path = CHROME_PATH if Path(CHROME_PATH).is_file() else CHROME_PATH_ALT
         try:
             subprocess.Popen(
                 [
                     "start",
                     "",
-                    CHROME_PATH,
+                    chrome_path,
                     f"--remote-debugging-port={REMOTE_DEBUGGING_PORT}",
                     f"--user-data-dir={USER_DATA_DIR}",
                 ],
@@ -123,6 +128,7 @@ class GuiSeleniumApp:
             self.log("🚀 Chrome запущено. Зачекайте завантаження сторінки.")
         except Exception as e:
             self.log(f"❌ Помилка запуску Chrome: {e}")
+        self.log("🚀 Chrome запущено. Зачекайте завантаження сторінки.")
 
     # --- ЗМІНА: Повністю переписаний метод connect_driver ---
     def connect_driver(self):
