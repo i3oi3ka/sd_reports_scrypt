@@ -78,6 +78,13 @@ class GuiSeleniumApp:
         self.cable_entry.grid(row=2, column=1)
         self.cable_entry.bind("<Return>", lambda event: self.fill_form())
 
+        tk.Label(frame, text="Кліпси 3:").grid(
+            row=3, column=0, sticky="e"
+        )  # Порожній рядок для відступу
+        self.clips_entry = tk.Entry(frame)
+        self.clips_entry.grid(row=3, column=1)
+        self.clips_entry.bind("<Return>", lambda event: self.fill_form())
+
         btn_frame = tk.Frame(self.root)
         btn_frame.pack(pady=5)
 
@@ -199,6 +206,7 @@ class GuiSeleniumApp:
         time_connect = self.time_entry.get().strip()
         type_connect = self.type_entry.get().strip()
         cable_length = self.cable_entry.get().strip()
+        clips = self.clips_entry.get().strip()
         self.stop_flag = False
 
         # Валідація даних
@@ -212,7 +220,7 @@ class GuiSeleniumApp:
 
         def task():
             try:
-                resources = Resources(type_connect, cable_length)
+                resources = Resources(type_connect, cable_length, clips)
                 resources.fill_base_options(
                     self.driver, self.wait, self.log, time_connect
                 )

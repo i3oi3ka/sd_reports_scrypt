@@ -24,8 +24,10 @@ def get_time_range(time_input: str):
         hour=hours, minute=minutes, second=0, microsecond=0
     )
 
-    start_time = base_time - timedelta(minutes=50)
-    end_time = base_time + timedelta(minutes=10)
+    yesterday = base_time - timedelta(days=1)
+
+    start_time = yesterday - timedelta(minutes=50)
+    end_time = yesterday + timedelta(minutes=10)
 
     return [start_time.strftime("%d-%m-%Y %H:%M"), end_time.strftime("%d-%m-%Y %H:%M")]
 
@@ -130,15 +132,19 @@ class Resource:
 
 
 class Resources:
-    def __init__(self, type_connect: str = None, cable_length: str = None):
+    def __init__(
+        self, type_connect: str = None, cable_length: str = None, clips: str = None
+    ):
         self.data = []
         self.type_connect = type_connect
+        self.clips = clips
 
         if type_connect == "3":
             return
 
         self.add_ftth_resource(cable_length)
         self.add_standard_resource()
+        self.add_clips_resource(clips)
         # self.add_sleeve_resource_random(int(cable_length) * 2)
 
         if type_connect == "1":
@@ -272,17 +278,17 @@ class Resources:
             )
         )
 
-    # def add_sleeve_resource(self, quantity: int = 50):
-    #     self.data.append(
-    #         Resource(
-    #             work_type="Подключение",
-    #             work_kind="Монтаж",
-    #             resource_type="Расходный материал",
-    #             model="Клипса 3",
-    #             quantity=quantity,
-    #             description="Clip 3mm for fastening",
-    #         )
-    #     )
+    def add_clips_resource(self, quantity: int = 50):
+        self.data.append(
+            Resource(
+                work_type="Подключение",
+                work_kind="Монтаж",
+                resource_type="Расходный материал",
+                model="Клипса 3",
+                quantity=quantity,
+                description="Clip 3mm for fastening",
+            )
+        )
 
     def add_sleeve_resource_random(self, quantity: int = 50) -> None:
         """Додає випадковий ресурс для кріплення з заданими ймовірностями.

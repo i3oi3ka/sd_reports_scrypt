@@ -23,14 +23,14 @@ resources_standart = [
         "model": "Гільза для герметизації місця зварювання 60мм FTTH (2 стрижня)",
         "quantity": 2,
     },
-    {
-        "description": "Кліпса 3",
-        "work_type": "Подключение",
-        "work_kind": "Монтаж",
-        "resource_type": "Расходный материал",
-        "model": "Клипса 3",
-        "quantity": 20,
-    },
+    # {
+    #     "description": "Кліпса 3",
+    #     "work_type": "Подключение",
+    #     "work_kind": "Монтаж",
+    #     "resource_type": "Расходный материал",
+    #     "model": "Клипса 3",
+    #     "quantity": 20,
+    # },
     {
         "description": "Стяжка 200мм",
         "work_type": "Подключение",
