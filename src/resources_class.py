@@ -1,13 +1,35 @@
 from selenium.webdriver.support.ui import Select
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import StaleElementReferenceException
 from datetime import datetime, timedelta
 from src.resources import resources_standart, resources_coaxial, resources_utp
 from time import sleep
 import random
 
-FORM_LOAD_DELAY = 0.35  # Затримка
+FORM_LOAD_DELAY = 0.1
+FIELD_POLL_DELAY = 0.05
 MAX_ATTEMPTS = 3
+
+
+def select_visible_text(wait, field_name: str, option_text: str):
+    """Selects an option after re-finding the select when the DOM was refreshed."""
+    for _ in range(50):
+        try:
+            select_element = wait.until(
+                EC.element_to_be_clickable((By.NAME, field_name))
+            )
+            select = Select(select_element)
+
+            if any(option.text.strip() == option_text for option in select.options):
+                select.select_by_visible_text(option_text)
+                return
+        except StaleElementReferenceException:
+            pass
+
+        sleep(FIELD_POLL_DELAY)
+
+    raise Exception(f"❌ Option '{option_text}' not found in select '{field_name}'.")
 
 
 def get_time_range(time_input: str):
@@ -44,12 +66,12 @@ class Resource:
         return f"Resource(work_type={self.work_type}, work_kind={self.work_kind}, resource_type={self.resource_type}, model={self.model}, quantity={self.quantity}, description={self.description})"
 
     def wait_for_option(self, select_element, option_text):
-        # Очікуємо, доки потрібний option з’явиться
-        for _ in range(10):  # до ~5 секунд
+        # Перевіряємо option часто і затримуємося лише коли його ще немає
+        for _ in range(30):  # до 3 секунд
             options = [o.text.strip() for o in Select(select_element).options]
             if option_text in options:
                 return
-            sleep(FORM_LOAD_DELAY)
+            sleep(FIELD_POLL_DELAY)
         raise Exception(f"❌ Option '{option_text}' not found in select.")
 
     def fill_form(self, wait, log, attempts: int = 1):
@@ -69,46 +91,50 @@ class Resource:
         sleep(FORM_LOAD_DELAY)
         try:
             # Work Type
-            type_select = wait.until(EC.element_to_be_clickable((By.NAME, "WorkType")))
-            self.wait_for_option(type_select, self.work_type)
-            Select(type_select).select_by_visible_text(self.work_type)
+            select_visible_text(wait, "WorkType", self.work_type)
 
             # Work Kind
-            kind_select = wait.until(EC.element_to_be_clickable((By.NAME, "WorkKind")))
-            self.wait_for_option(kind_select, self.work_kind)
-            Select(kind_select).select_by_visible_text(self.work_kind)
+            select_visible_text(wait, "WorkKind", self.work_kind)
 
             # Resource Type
-            resource_select = wait.until(
-                EC.element_to_be_clickable((By.NAME, "ResourceType"))
-            )
-            self.wait_for_option(resource_select, self.resource_type)
-            Select(resource_select).select_by_visible_text(self.resource_type)
+            select_visible_text(wait, "ResourceType", self.resource_type)
 
             # Model
-            model_select = wait.until(EC.element_to_be_clickable((By.NAME, "Mark")))
-            self.wait_for_option(model_select, self.model)
-            Select(model_select).select_by_visible_text(self.model)
+            select_visible_text(wait, "Mark", self.model)
 
             # Quantity
-            quantity_input = wait.until(EC.element_to_be_clickable((By.NAME, "Amount")))
-            quantity_input.clear()
-            quantity_input.send_keys(str(self.quantity))
+            for _ in range(50):
+                try:
+                    quantity_input = wait.until(
+                        EC.element_to_be_clickable((By.NAME, "Amount"))
+                    )
+                    quantity_input.clear()
+                    quantity_input.send_keys(str(self.quantity))
+                    break
+                except StaleElementReferenceException:
+                    sleep(FIELD_POLL_DELAY)
+            else:
+                raise Exception("❌ Field 'Amount' is unavailable.")
 
             log("✅ Form fields filled.")
 
         except Exception as e:
             print("❌ Error filling form fields:", e)
-            cancel_button = wait.until(
-                EC.element_to_be_clickable(
-                    (
-                        By.XPATH,
-                        '//button[text()="Сохранить"]/following::button[text()="Отмена"]',
-                    )
-                )
-            )
             print("❌ Clicking 'Отмена'...")
-            cancel_button.click()
+            for _ in range(50):
+                try:
+                    cancel_button = wait.until(
+                        EC.element_to_be_clickable(
+                            (
+                                By.XPATH,
+                                '//button[text()="Сохранить"]/following::button[text()="Отмена"]',
+                            )
+                        )
+                    )
+                    cancel_button.click()
+                    break
+                except StaleElementReferenceException:
+                    sleep(FIELD_POLL_DELAY)
             sleep(FORM_LOAD_DELAY)
             if attempts <= MAX_ATTEMPTS:
                 log("🔁 Retrying to fill the form...")
@@ -118,10 +144,19 @@ class Resource:
             return
 
         try:
-            save_button = wait.until(
-                EC.element_to_be_clickable((By.XPATH, '//button[text()="Сохранить"]'))
-            )
-            save_button.click()
+            for _ in range(50):
+                try:
+                    save_button = wait.until(
+                        EC.element_to_be_clickable(
+                            (By.XPATH, '//button[text()="Сохранить"]')
+                        )
+                    )
+                    save_button.click()
+                    break
+                except StaleElementReferenceException:
+                    sleep(FIELD_POLL_DELAY)
+            else:
+                raise Exception("❌ Save button became unavailable.")
             log("💾 Data saved successfully.")
         except Exception as e:
             print("❌ Failed to click 'Сохранить':", e)
